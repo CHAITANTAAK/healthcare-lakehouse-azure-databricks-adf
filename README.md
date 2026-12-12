@@ -24,3 +24,6 @@ Azure Data Factory, Databricks, PySpark, SQL, Delta Lake, ADLS Gen2, Unity Catal
 - `/databricks/` - Notebooks (Bronze, Silver, Gold, Incremental, Optimization)
 - `/adf/` - ADF Pipeline JSONs
 - `/screenshots/` - Pipeline + Debug + Incremental Proof
+
+## Sample Data
+Sample data in `/sample_data/` is synthetic, fake data for schema reference only. No real patient data is uploaded for privacy.
