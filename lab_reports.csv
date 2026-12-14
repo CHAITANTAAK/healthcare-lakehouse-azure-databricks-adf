@@ -1,0 +1,5 @@
+patient_id,lab_test,result,lab_date
+9002,Blood Sugar,120,2026-12-13
+9003,Cholesterol,180,2026-12-13
+9004,Hemoglobin,13.5,2026-12-13
+9005,Blood Sugar,145,2026-12-13
