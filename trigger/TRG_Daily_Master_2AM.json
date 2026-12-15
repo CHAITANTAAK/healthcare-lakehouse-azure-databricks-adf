@@ -2,7 +2,7 @@
 	"name": "TRG_Daily_Master_2AM",
 	"properties": {
 		"annotations": [],
-		"runtimeState": "Started",
+		"runtimeState": "Stopped",
 		"pipelines": [
 			{
 				"pipelineReference": {
