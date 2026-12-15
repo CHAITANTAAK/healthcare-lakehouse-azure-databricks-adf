@@ -1,0 +1,426 @@
+{
+	"name": "PL_Healthcare_Master_v1",
+	"properties": {
+		"description": "Master orchestration for the fresh healthcare lakehouse project",
+		"activities": [
+			{
+				"name": "LKP_GetActiveFeeds",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": "SELECT\n    f.feed_id,\n    f.source_system,\n    f.source_type,\n    f.source_database,\n    f.source_entity,\n    f.hospital_code,\n    f.load_type,\n    f.watermark_column,\n    f.watermark_data_type,\n    f.target_path,\n    f.is_active,\n    c.last_successful_position,\n    c.last_successful_run_id\nFROM etl_healthcare.FeedConfig AS f\nLEFT JOIN etl_healthcare.FeedCheckpoint AS c\n    ON c.feed_id = f.feed_id\nWHERE f.is_active = 1\nORDER BY f.feed_id;",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "DS_SQL_HospitalA_FeedConfig",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "FLT_SelectFeeds",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "LKP_GetActiveFeeds",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('LKP_GetActiveFeeds').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@or(\n  equals(pipeline().parameters.p_feed_id, 'ALL'),\n  equals(item().feed_id, pipeline().parameters.p_feed_id)\n)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "FE_ProcessEachFeed",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "FLT_SelectFeeds",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('FLT_SelectFeeds').output.value",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "SWITCH_SourceType",
+							"type": "Switch",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"on": {
+									"value": "@item().source_type",
+									"type": "Expression"
+								},
+								"cases": [
+									{
+										"value": "AZURE_SQL",
+										"activities": [
+											{
+												"name": "CPY_SQL_To_Bronze",
+												"type": "Copy",
+												"dependsOn": [
+													{
+														"activity": "LKP_Capture_SQL_UpperBound",
+														"dependencyConditions": [
+															"Succeeded"
+														]
+													}
+												],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "AzureSqlSource",
+														"sqlReaderQuery": {
+															"value": "@if(\n    empty(activity('LKP_Capture_SQL_UpperBound').output.firstRow.upper_bound),\n    concat('SELECT * FROM ', item().source_entity, ' WHERE 1 = 0'),\n    if(\n        or(\n            equals(pipeline().parameters.p_run_mode, 'FULL'),\n            or(\n                and(\n                    equals(pipeline().parameters.p_run_mode, 'AUTO'),\n                    equals(item().load_type, 'FULL')\n                ),\n                empty(item().last_successful_position)\n            )\n        ),\n        concat(\n            'SELECT * FROM ', item().source_entity,\n            ' WHERE ', item().watermark_column, ' <= ''',\n            activity('LKP_Capture_SQL_UpperBound').output.firstRow.upper_bound, ''''\n        ),\n        concat(\n            'SELECT * FROM ', item().source_entity,\n            ' WHERE ', item().watermark_column, ' > ''',\n            item().last_successful_position,\n            ''' AND ', item().watermark_column, ' <= ''',\n            activity('LKP_Capture_SQL_UpperBound').output.firstRow.upper_bound, ''''\n        )\n    )\n)",
+															"type": "Expression"
+														},
+														"queryTimeout": "02:00:00",
+														"partitionOption": "None"
+													},
+													"sink": {
+														"type": "ParquetSink",
+														"storeSettings": {
+															"type": "AzureBlobFSWriteSettings"
+														},
+														"formatSettings": {
+															"type": "ParquetWriteSettings"
+														}
+													},
+													"enableStaging": false,
+													"translator": {
+														"type": "TabularTranslator",
+														"typeConversion": true,
+														"typeConversionSettings": {
+															"allowDataTruncation": true,
+															"treatBooleanAsNumber": false
+														}
+													}
+												},
+												"inputs": [
+													{
+														"referenceName": "DS_SQL_HospitalA_Transactions",
+														"type": "DatasetReference"
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "DS_ADLS_Healthcare_Bronze_Parquet",
+														"type": "DatasetReference",
+														"parameters": {
+															"p_directory": {
+																"value": "@concat(join(skip(split(item().target_path, '/'), 1), '/'), '/run_id=', pipeline().RunId)",
+																"type": "Expression"
+															}
+														}
+													}
+												]
+											},
+											{
+												"name": "LKP_Capture_SQL_UpperBound",
+												"type": "Lookup",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "AzureSqlSource",
+														"sqlReaderQuery": {
+															"value": "@concat('SELECT MAX(', item().watermark_column, ') AS upper_bound FROM ', item().source_entity)",
+															"type": "Expression"
+														},
+														"queryTimeout": "02:00:00",
+														"partitionOption": "None"
+													},
+													"dataset": {
+														"referenceName": "DS_SQL_HospitalA_Transactions",
+														"type": "DatasetReference"
+													}
+												}
+											},
+											{
+												"name": "NB_Bronze_EMR_To_Delta",
+												"type": "DatabricksNotebook",
+												"state": "Inactive",
+												"onInactiveMarkAs": "Succeeded",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"notebookPath": "/healthcare_lakehouse_fresh/nb_bronze_emr_to_delta",
+													"baseParameters": {
+														"run_id": {
+															"value": "@pipeline().RunId",
+															"type": "Expression"
+														},
+														"feed_id": {
+															"value": "@item().feed_id",
+															"type": "Expression"
+														},
+														"source_system": {
+															"value": "@item().source_system",
+															"type": "Expression"
+														},
+														"hospital_code": {
+															"value": "@item().hospital_code",
+															"type": "Expression"
+														},
+														"watermark_column": {
+															"value": "@item().watermark_column",
+															"type": "Expression"
+														},
+														"input_path": {
+															"value": "@concat(join(skip(split(item().target_path,'/'), 1), '/'), '/', 'run_id=', pipeline().RunId)",
+															"type": "Expression"
+														},
+														"bronze_table": "healthcare_dev.bronze.emr_source_transactions_practice_hos_a"
+													}
+												},
+												"linkedServiceName": {
+													"referenceName": "LS_Databricks_Healthcare",
+													"type": "LinkedServiceReference"
+												}
+											},
+											{
+												"name": "NB_Silver_EMR_Clean",
+												"type": "DatabricksNotebook",
+												"state": "Inactive",
+												"onInactiveMarkAs": "Succeeded",
+												"dependsOn": [
+													{
+														"activity": "NB_Bronze_EMR_To_Delta",
+														"dependencyConditions": [
+															"Succeeded"
+														]
+													}
+												],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"notebookPath": "/healthcare_lakehouse_fresh/nb_silver_emr_clean",
+													"baseParameters": {
+														"run_id": {
+															"value": "@pipeline().RunId",
+															"type": "Expression"
+														},
+														"bronze_table": "healthcare_dev.bronze.emr_source_transactions_practice_hos_a",
+														"silver_table": "healthcare_dev.silver.emr_transactions",
+														"quarantine_table": "healthcare_dev.audit.quarantine_emr_transactions"
+													}
+												},
+												"linkedServiceName": {
+													"referenceName": "LS_Databricks_Healthcare",
+													"type": "LinkedServiceReference"
+												}
+											},
+											{
+												"name": "NB_Gold_EMR_Reporting",
+												"type": "DatabricksNotebook",
+												"state": "Inactive",
+												"onInactiveMarkAs": "Succeeded",
+												"dependsOn": [
+													{
+														"activity": "NB_Silver_EMR_Clean",
+														"dependencyConditions": [
+															"Succeeded"
+														]
+													}
+												],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"notebookPath": "/healthcare_lakehouse_fresh/nb_gold_emr_reporting",
+													"baseParameters": {
+														"run_id": {
+															"value": "@pipeline().RunId",
+															"type": "Expression"
+														},
+														"silver_table": "healthcare_dev.silver.emr_transactions",
+														"fact_table": "healthcare_dev.gold.fact_emr_transactions",
+														"daily_summary_table": "healthcare_dev.gold.daily_hospital_transaction_summary"
+													}
+												},
+												"linkedServiceName": {
+													"referenceName": "LS_Databricks_Healthcare",
+													"type": "LinkedServiceReference"
+												}
+											},
+											{
+												"name": "JOB_Healthcare_EMR_Serverless",
+												"type": "DatabricksJob",
+												"dependsOn": [
+													{
+														"activity": "CPY_SQL_To_Bronze",
+														"dependencyConditions": [
+															"Succeeded"
+														]
+													}
+												],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"jobId": "497634099813690",
+													"jobParameters": {
+														"run_id": {
+															"value": "@pipeline().RunId",
+															"type": "Expression"
+														},
+														"feed_id": {
+															"value": "@item().feed_id",
+															"type": "Expression"
+														},
+														"source_system": {
+															"value": "@item().source_system",
+															"type": "Expression"
+														},
+														"hospital_code": {
+															"value": "@item().hospital_code",
+															"type": "Expression"
+														},
+														"watermark_column": {
+															"value": "@item().watermark_column",
+															"type": "Expression"
+														},
+														"input_path": {
+															"value": "@concat('abfss://healthcare-lakehouse@healthcareadls26.dfs.core.windows.net/',join(skip(split(item().target_path,'/'),1),'/'),'/run_id=',pipeline().RunId)",
+															"type": "Expression"
+														}
+													}
+												},
+												"linkedServiceName": {
+													"referenceName": "LS_Databricks_Serverless",
+													"type": "LinkedServiceReference"
+												}
+											}
+										]
+									},
+									{
+										"value": "ADLS_FILE",
+										"activities": [
+											{
+												"name": "FAIL_ADLS_NotImplemented",
+												"type": "Fail",
+												"dependsOn": [],
+												"userProperties": [],
+												"typeProperties": {
+													"message": "ADLS_FILE route is not implemented yet.",
+													"errorCode": "ROUTE_NOT_IMPLEMENTED"
+												}
+											}
+										]
+									},
+									{
+										"value": "API",
+										"activities": [
+											{
+												"name": "FAIL_API_NotImplemented",
+												"type": "Fail",
+												"dependsOn": [],
+												"userProperties": [],
+												"typeProperties": {
+													"message": "API route is not implemented yet.",
+													"errorCode": "ROUTE_NOT_IMPLEMENTED"
+												}
+											}
+										]
+									}
+								],
+								"defaultActivities": [
+									{
+										"name": "FAIL_UnsupportedSourceType",
+										"type": "Fail",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"message": "No route is configured for this feed source type.",
+											"errorCode": "UNSUPPORTED_SOURCE_TYPE"
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"p_run_mode": {
+				"type": "string",
+				"defaultValue": "AUTO"
+			},
+			"p_feed_id": {
+				"type": "string",
+				"defaultValue": "ALL"
+			}
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-12-07T08:32:48Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

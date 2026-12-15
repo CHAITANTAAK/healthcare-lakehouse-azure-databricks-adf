@@ -1,0 +1,115 @@
+{
+	"name": "PL_LANDING_TO_BRONZE_cptcode",
+	"properties": {
+		"activities": [
+			{
+				"name": "Copy_Claims_cptcode",
+				"type": "Copy",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"mappings": [
+							{
+								"source": {
+									"name": "Procedure Code Category",
+									"type": "String",
+									"physicalType": "String"
+								},
+								"sink": {
+									"name": "Procedure_Code_Category",
+									"physicalType": "UTF8"
+								}
+							},
+							{
+								"source": {
+									"name": "CPT Codes",
+									"type": "String",
+									"physicalType": "String"
+								},
+								"sink": {
+									"name": "CPT_Codes",
+									"physicalType": "UTF8"
+								}
+							},
+							{
+								"source": {
+									"name": "Procedure Code Descriptions",
+									"type": "String",
+									"physicalType": "String"
+								},
+								"sink": {
+									"name": "Procedure_Code_Descriptions",
+									"physicalType": "UTF8"
+								}
+							},
+							{
+								"source": {
+									"name": "Code Status",
+									"type": "String",
+									"physicalType": "String"
+								},
+								"sink": {
+									"name": "Code_Status",
+									"physicalType": "UTF8"
+								}
+							}
+						],
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "DS_Landing_CPT",
+						"type": "DatasetReference"
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "DS_Bronze_Parquet",
+						"type": "DatasetReference",
+						"parameters": {
+							"FolderPath": "bronze/cpt_codes"
+						}
+					}
+				]
+			}
+		],
+		"annotations": [],
+		"lastPublishTime": "2026-12-09T05:24:13Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

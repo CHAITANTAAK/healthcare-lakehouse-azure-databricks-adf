@@ -1,0 +1,17 @@
+{
+	"name": "DS_SQL_HospitalA_FeedConfig",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_SQL_HospitalA",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [],
+		"typeProperties": {
+			"schema": "etl_healthcare",
+			"table": "FeedConfig"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

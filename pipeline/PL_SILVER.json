@@ -1,0 +1,165 @@
+{
+	"name": "PL_SILVER",
+	"properties": {
+		"activities": [
+			{
+				"name": "Silver_Patients",
+				"type": "DatabricksJob",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "1025225893507950"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "JOB_Silver_Departments",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "Silver_Patients",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "896046395638029"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "JOB_Silver_Providers",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "JOB_Silver_Departments",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "328750105067680"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "JOB_Silver_Encounters",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "JOB_Silver_Providers",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "927744201547254"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "JOB_Silver_Transactions",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "JOB_Silver_Encounters",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "598221720748016"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "JOB_Silver_Claims_CPT",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "JOB_Silver_Transactions",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "560523181239823"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"annotations": [],
+		"lastPublishTime": "2026-12-11T06:39:50Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

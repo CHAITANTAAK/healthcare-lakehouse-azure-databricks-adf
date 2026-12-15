@@ -1,0 +1,18 @@
+{
+	"name": "LS_Databricks_Healthcare",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureDatabricks",
+		"typeProperties": {
+			"domain": "https://adb-7405615556590023.3.azuredatabricks.net",
+			"authentication": "MSI",
+			"workspaceResourceId": "/subscriptions/a5295e3c-bac1-4032-8e5a-8a55bed62ad8/resourceGroups/rg-healthcare-dev/providers/Microsoft.Databricks/workspaces/healthcaredatabricks",
+			"newClusterNodeType": "Standard_DS3_v2",
+			"newClusterNumOfWorker": "1",
+			"newClusterVersion": "18.x-photon-scala2.13",
+			"clusterOption": "Fixed",
+			"newClusterInitScripts": []
+		}
+	}
+}

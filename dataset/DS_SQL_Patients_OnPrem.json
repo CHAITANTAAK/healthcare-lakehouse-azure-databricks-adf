@@ -1,0 +1,17 @@
+{
+	"name": "DS_SQL_Patients_OnPrem",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_SQL_OnPrem_Hospital",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "SqlServerTable",
+		"schema": [],
+		"typeProperties": {
+			"schema": "dbo",
+			"table": "Patients_OnPrem"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

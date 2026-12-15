@@ -1,0 +1,329 @@
+{
+	"name": "PL_MASTER_HEALTHCARE",
+	"properties": {
+		"activities": [
+			{
+				"name": "PL_EMR_INGESTION",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "Bronze_OnPrem_Patients",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_EMR_INGESTION",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
+			},
+			{
+				"name": "PL_LANDING_TO_BRONZE_claims1",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_LANDING_TO_BRONZE_claims1",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
+			},
+			{
+				"name": "PL_LANDING_TO_BRONZE_claims2",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_LANDING_TO_BRONZE_claims2",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
+			},
+			{
+				"name": "PL_LANDING_TO_BRONZE_cptcode",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_LANDING_TO_BRONZE_cptcode",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
+			},
+			{
+				"name": "PL_SILVER",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "PL_LANDING_TO_BRONZE_claims1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "PL_LANDING_TO_BRONZE_claims2",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "PL_LANDING_TO_BRONZE_cptcode",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "JOB_AutoLoader_Lab",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SILVER",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
+			},
+			{
+				"name": "PL_GOLD",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "PL_SILVER",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_GOLD",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
+			},
+			{
+				"name": "Bronze_API_Users",
+				"type": "DatabricksJob",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "1058124512140794"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Bronze_OnPrem_Patients",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "Bronze_API_Users",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "363810143565192"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "WEB_Send_Success_Mail",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "PL_GOLD",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": "https://prod-23.centralindia.logic.azure.com:443/workflows/ea6a8452de9b448ebe292fcdd0e4de10/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=l9dBvL9rnxTGi2wzrUxGSwf5nfKaaxOj09BGhThooio",
+					"body": {
+						"value": "{\n  \"pipeline\": \"PL_MASTER_HEALTHCARE\",\n  \"status\": \"Succeeded\",\n  \"runId\": \"@{pipeline().RunId}\",\n  \"error\": \"\"\n}",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "WEB_Send_Failure_Mail",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "PL_GOLD",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": "https://prod-23.centralindia.logic.azure.com:443/workflows/ea6a8452de9b448ebe292fcdd0e4de10/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=l9dBvL9rnxTGi2wzrUxGSwf5nfKaaxOj09BGhThooio",
+					"body": {
+						"value": "{\n  \"pipeline\": \"PL_MASTER_HEALTHCARE\",\n  \"status\": \"Failed\",\n  \"runId\": \"@{pipeline().RunId}\",\n  \"error\": \"Master Pipeline Failed - Check ADF Monitor\"\n}",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "JOB_Streaming_Consumer",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "PL_EMR_INGESTION",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "179519484577440"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "JOB_Silver_Vitals",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "JOB_Streaming_Consumer",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "912684629341166"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "JOB_AutoLoader_Lab",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "JOB_Silver_Vitals",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "79366330791765"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"annotations": [],
+		"lastPublishTime": "2026-12-13T15:50:03Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

@@ -1,0 +1,60 @@
+{
+	"name": "DS_SQL_HospitalB_Patients",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_SQL_HospitalB",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "ID",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "F_Name",
+				"type": "nvarchar"
+			},
+			{
+				"name": "L_Name",
+				"type": "nvarchar"
+			},
+			{
+				"name": "M_Name",
+				"type": "nvarchar"
+			},
+			{
+				"name": "SSN",
+				"type": "varchar"
+			},
+			{
+				"name": "PhoneNumber",
+				"type": "varchar"
+			},
+			{
+				"name": "Gender",
+				"type": "nvarchar"
+			},
+			{
+				"name": "DOB",
+				"type": "date"
+			},
+			{
+				"name": "Address",
+				"type": "nvarchar"
+			},
+			{
+				"name": "Updated_Date",
+				"type": "datetime2",
+				"scale": 0
+			}
+		],
+		"typeProperties": {
+			"schema": "dbo",
+			"table": "Patients"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

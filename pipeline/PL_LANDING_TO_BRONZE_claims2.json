@@ -1,0 +1,72 @@
+{
+	"name": "PL_LANDING_TO_BRONZE_claims2",
+	"properties": {
+		"activities": [
+			{
+				"name": "Copy_Claims_hospitalb",
+				"type": "Copy",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "DS_Landing_Claims",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": "hospital2_claim_data.csv"
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "DS_Bronze_Parquet",
+						"type": "DatasetReference",
+						"parameters": {
+							"FolderPath": "bronze/claims/hospital2"
+						}
+					}
+				]
+			}
+		],
+		"annotations": [],
+		"lastPublishTime": "2026-12-09T04:48:58Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

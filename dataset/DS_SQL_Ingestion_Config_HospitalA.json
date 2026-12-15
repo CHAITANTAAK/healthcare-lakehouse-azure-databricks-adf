@@ -1,0 +1,58 @@
+{
+	"name": "DS_SQL_Ingestion_Config_HospitalA",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_Healthcare",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "DelimitedText",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "sql_ingestion_config_hospital_a.csv",
+				"folderPath": "metadata",
+				"fileSystem": "healthcare"
+			},
+			"columnDelimiter": ",",
+			"escapeChar": "\\",
+			"firstRowAsHeader": true,
+			"quoteChar": "\""
+		},
+		"schema": [
+			{
+				"name": "sourceDirectory",
+				"type": "String"
+			},
+			{
+				"name": "sourceFileName",
+				"type": "String"
+			},
+			{
+				"name": "sinkSchema",
+				"type": "String"
+			},
+			{
+				"name": "sinkTable",
+				"type": "String"
+			},
+			{
+				"name": "isActive",
+				"type": "String"
+			},
+			{
+				"name": "loadType",
+				"type": "String"
+			},
+			{
+				"name": "dateFormat",
+				"type": "String"
+			},
+			{
+				"name": "dateTimeFormat",
+				"type": "String"
+			}
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

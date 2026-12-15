@@ -1,0 +1,16 @@
+{
+	"name": "Copy_API_Users_To_Landing",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_REST_HospitalAPI",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "RestResource",
+		"typeProperties": {
+			"relativeUrl": "/users"
+		},
+		"schema": []
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

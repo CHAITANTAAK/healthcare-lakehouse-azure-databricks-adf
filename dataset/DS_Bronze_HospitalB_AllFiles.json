@@ -1,0 +1,19 @@
+{
+	"name": "DS_Bronze_HospitalB_AllFiles",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_Healthcare",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"folderPath": "bronze/hospital_b",
+				"fileSystem": "healthcare"
+			}
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

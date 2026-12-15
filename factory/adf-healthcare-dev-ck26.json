@@ -1,0 +1,16 @@
+{
+	"name": "adf-healthcare-dev-ck26",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "southindia",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "2cd1a2e2-0b57-4ca2-b9dd-401569e426b5",
+		"tenantId": "e33de945-6da2-42da-bb23-3958c868227f"
+	}
+}

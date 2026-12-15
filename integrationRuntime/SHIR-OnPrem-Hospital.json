@@ -1,0 +1,7 @@
+{
+	"name": "SHIR-OnPrem-Hospital",
+	"properties": {
+		"type": "SelfHosted",
+		"description": "On-Prem Hospital SQL Server on laptop"
+	}
+}

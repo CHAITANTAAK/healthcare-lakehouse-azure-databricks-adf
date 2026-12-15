@@ -1,0 +1,24 @@
+{
+	"name": "TRG_Event_NewFile",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "PL_MASTER_HEALTHCARE",
+					"type": "PipelineReference"
+				}
+			}
+		],
+		"type": "BlobEventsTrigger",
+		"typeProperties": {
+			"blobPathBeginsWith": "/newhealthcareproject/blobs/landing/",
+			"ignoreEmptyBlobs": true,
+			"scope": "/subscriptions/a5295e3c-bac1-4032-8e5a-8a55bed62ad8/resourceGroups/rg-healthcare-dev/providers/Microsoft.Storage/storageAccounts/healthcareadls26",
+			"events": [
+				"Microsoft.Storage.BlobCreated"
+			]
+		}
+	}
+}

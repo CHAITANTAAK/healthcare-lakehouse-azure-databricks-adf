@@ -1,0 +1,21 @@
+{
+	"name": "PL_API_TO_LANDING",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_Healthcare",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "api_users_2026-12-11.json",
+				"folderPath": "landing/api_patients",
+				"fileSystem": "newhealthcareproject"
+			}
+		},
+		"schema": {}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

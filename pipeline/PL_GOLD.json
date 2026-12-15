@@ -1,0 +1,111 @@
+{
+	"name": "PL_GOLD",
+	"properties": {
+		"activities": [
+			{
+				"name": "JOB_Gold_Dim_Patient",
+				"type": "DatabricksJob",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "1061515162606220"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "JOB_Gold_Dims",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "JOB_Gold_Dim_Patient",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "927291145615713"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "JOB_Gold_Fact_Transactions",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "JOB_Gold_Dims",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "781137976623910"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "JOB_Gold_Fact_Claims",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "JOB_Gold_Fact_Transactions",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "101648190941475"
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Databricks_Healthcare_Serverless",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"annotations": [],
+		"lastPublishTime": "2026-12-11T07:02:31Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

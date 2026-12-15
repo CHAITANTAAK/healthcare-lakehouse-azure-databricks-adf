@@ -1,0 +1,73 @@
+{
+	"name": "DS_SQL_HospitalB_Table_Param",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_SQL_HospitalA",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"sinkSchema": {
+				"type": "string"
+			},
+			"sinkTable": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "ID",
+				"type": "nvarchar"
+			},
+			{
+				"name": "F_Name",
+				"type": "nvarchar"
+			},
+			{
+				"name": "L_Name",
+				"type": "nvarchar"
+			},
+			{
+				"name": "M_Name",
+				"type": "nvarchar"
+			},
+			{
+				"name": "SSN",
+				"type": "varchar"
+			},
+			{
+				"name": "PhoneNumber",
+				"type": "varchar"
+			},
+			{
+				"name": "Gender",
+				"type": "nvarchar"
+			},
+			{
+				"name": "DOB",
+				"type": "date"
+			},
+			{
+				"name": "Address",
+				"type": "nvarchar"
+			},
+			{
+				"name": "Updated_Date",
+				"type": "datetime2",
+				"scale": 0
+			}
+		],
+		"typeProperties": {
+			"schema": {
+				"value": "@dataset().sinkSchema",
+				"type": "Expression"
+			},
+			"table": {
+				"value": "@dataset().sinkTable",
+				"type": "Expression"
+			}
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}
