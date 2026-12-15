@@ -1,0 +1,45 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "adf-healthcare-dev-ck26"
+		},
+		"LS_Databricks_Healthcare_Serverless_accessToken": {
+			"value": ""
+		},
+		"LS_SQL_OnPrem_Hospital_password": {
+			"value": ""
+		},
+		"LS_ADLS_Healthcare_properties_typeProperties_url": {
+			"value": "https://healthcareadls26.dfs.core.windows.net/"
+		},
+		"LS_REST_HospitalAPI_properties_typeProperties_url": {
+			"value": "https://jsonplaceholder.typicode.com"
+		},
+		"LS_SQL_HospitalA_properties_typeProperties_server": {
+			"value": "sql-healthcare-ck26.database.windows.net"
+		},
+		"LS_SQL_HospitalA_properties_typeProperties_database": {
+			"value": "trendytech-hospital-a"
+		},
+		"LS_SQL_HospitalB_properties_typeProperties_server": {
+			"value": "sql-healthcare-ck26.database.windows.net"
+		},
+		"LS_SQL_HospitalB_properties_typeProperties_database": {
+			"value": "trendytech-hospital-b"
+		},
+		"LS_SQL_OnPrem_Hospital_properties_typeProperties_server": {
+			"value": "."
+		},
+		"LS_SQL_OnPrem_Hospital_properties_typeProperties_database": {
+			"value": "Hospital_OnPrem"
+		},
+		"LS_SQL_OnPrem_Hospital_properties_typeProperties_userName": {
+			"value": "adf_user"
+		},
+		"TRG_Event_NewFile_properties_typeProperties_scope": {
+			"value": "/subscriptions/a5295e3c-bac1-4032-8e5a-8a55bed62ad8/resourceGroups/rg-healthcare-dev/providers/Microsoft.Storage/storageAccounts/healthcareadls26"
+		}
+	}
+}
